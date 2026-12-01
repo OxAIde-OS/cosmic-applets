@@ -64,8 +64,8 @@ ignored = ["libcosmic"]
 
 # --- Redox (user/redox, issue #12) ---
 [patch."https://github.com/pop-os/libcosmic"]
-libcosmic = { git = "https://github.com/jackpot51/libcosmic", branch = "redox-wayland" }
-cosmic-config = { git = "https://github.com/jackpot51/libcosmic", branch = "redox-wayland" }
+libcosmic = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
+cosmic-config = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
 
 [patch."https://github.com/pop-os/winit"]
 winit = { git = "https://github.com/jackpot51/winit", branch = "redox-wayland-pop" }

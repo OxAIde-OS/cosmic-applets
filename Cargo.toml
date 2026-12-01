@@ -25,6 +25,7 @@ i18n-embed = { version = "0.16.0", features = [
 i18n-embed-fl = "0.10"
 libcosmic = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = [
     "applet",
+    "desktop",
     "multi-window",
     "tokio",
     "wayland",

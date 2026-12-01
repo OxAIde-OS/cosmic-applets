@@ -1,24 +1,7 @@
 [workspace]
-default-members = ["cosmic-applets", "cosmic-panel-button"]
+default-members = ["cosmic-panel-button"]
 members = [
-    "cosmic-app-list",
-    "cosmic-app-list/cosmic-app-list-config",
-    "cosmic-applets",
-    "cosmic-applet-audio",
-    "cosmic-applet-battery",
-    "cosmic-applet-bluetooth",
-    "cosmic-applet-minimize",
-    "cosmic-applet-network",
-    "cosmic-applet-notifications",
-    "cosmic-applet-power",
-    "cosmic-applet-status-area",
-    "cosmic-applet-tiling",
-    "cosmic-applet-time",
-    "cosmic-applet-workspaces",
     "cosmic-panel-button",
-    "cosmic-applet-input-sources",
-    "cosmic-applet-a11y",
-    "cosmic-applets-config",
 ]
 
 resolver = "3"
@@ -42,12 +25,9 @@ i18n-embed = { version = "0.16.0", features = [
 i18n-embed-fl = "0.10"
 libcosmic = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = [
     "applet",
-    "applet-token",
-    "dbus-config",
     "multi-window",
     "tokio",
     "wayland",
-    "desktop-systemd-scope",
     "winit",
 ] }
 rust-embed = "8.9.0"
@@ -81,6 +61,27 @@ ignored = ["libcosmic"]
 # [patch."https://github.com/pop-os/winit.git"]
 # winit = { git = "https://github.com/rust-windowing/winit.git", rev = "241b7a80bba96c91fa3901729cd5dec66abb9be4" }
 # winit = { path = "../winit" }
+
+# --- Redox (user/redox, issue #12) ---
+[patch."https://github.com/pop-os/libcosmic"]
+libcosmic = { git = "https://github.com/jackpot51/libcosmic", branch = "redox-wayland" }
+cosmic-config = { git = "https://github.com/jackpot51/libcosmic", branch = "redox-wayland" }
+
+[patch."https://github.com/pop-os/winit"]
+winit = { git = "https://github.com/jackpot51/winit", branch = "redox-wayland-pop" }
+
+[patch.crates-io]
+rustix = { git = "https://github.com/bytecodealliance/rustix.git" }
+zbus = { git = "https://github.com/jackpot51/zbus.git", branch = "redox" }
+wayland-backend = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-client = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-cursor = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-egl = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-protocols = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-protocols-misc = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-protocols-wlr = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-server = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
+wayland-sys = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }
 
 [patch."https://github.com/smithay/client-toolkit.git"]
 sctk = { package = "smithay-client-toolkit", version = "0.20.0" }

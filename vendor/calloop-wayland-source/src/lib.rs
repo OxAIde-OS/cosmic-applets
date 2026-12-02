@@ -207,6 +207,25 @@ impl<D> EventSource for WaylandSource<D> {
         // connection
         let guard = self.read_guard.take();
         sp3_dbg(&format!("WaylandSource::before_handle_events (guard {})", guard.is_some()));
+        // SP3 / Redox: epoll readiness is edge-style; an event can be stale because another thread
+        // (libwayland multi-reader, e.g. Mesa's EGL swap) already consumed the data. A stale wake
+        // followed by read_events would wait for that other reader forever (old-tracker#12).
+        #[cfg(target_os = "redox")]
+        let really_readable = {
+            use std::os::fd::AsRawFd;
+            let fd = self.connection_source.get_ref().backend().poll_fd().as_raw_fd();
+            let r = sp3_fd_readable_now(fd);
+            if !r {
+                sp3_dbg("WaylandSource: stale readiness (socket empty): cancelling the read");
+            }
+            r
+        };
+        #[cfg(not(target_os = "redox"))]
+        let really_readable = true;
+        if !really_readable {
+            drop(guard);
+            return;
+        }
         if events.count() > 0 {
             sp3_dbg("WaylandSource: guard.read() begin");
             // Read events from the socket if any are available
@@ -285,5 +304,28 @@ fn sp3_dbg(msg: &str) {
     let _ = std::io::stderr().write_all(line.as_bytes());
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open("/tmp/sp3-iced.log") {
         let _ = f.write_all(line.as_bytes());
+    }
+}
+
+
+/// Exact readiness: a FRESH epoll instance (the persistent one may hold a stale event).
+#[cfg(target_os = "redox")]
+fn sp3_fd_readable_now(fd: i32) -> bool {
+    unsafe {
+        let ep = libc::epoll_create1(0);
+        if ep < 0 {
+            return true; // cannot check: behave as before
+        }
+        let mut ev: libc::epoll_event = std::mem::zeroed();
+        ev.events = libc::EPOLLIN as u32;
+        ev.u64 = 1;
+        let mut ready = true;
+        if libc::epoll_ctl(ep, libc::EPOLL_CTL_ADD, fd, &mut ev) == 0 {
+            let mut out: [libc::epoll_event; 2] = std::mem::zeroed();
+            let n = libc::epoll_wait(ep, out.as_mut_ptr(), 2, 0);
+            ready = n != 0;
+        }
+        libc::close(ep);
+        ready
     }
 }

@@ -128,6 +128,7 @@ impl<'l, Data> LoopHandle<'l, Data> {
 
         slot.source = Some(dispatcher.clone_as_event_dispatcher());
         trace!("[calloop] Inserting new source #{}", slot.token.get_id());
+        crate::sp3_dbg(&format!("register source #{} = {}", slot.token.get_id(), std::any::type_name::<S>()));
         let ret = slot.source.as_ref().unwrap().register(
             &mut poll,
             &mut self
@@ -442,7 +443,9 @@ impl<'l, Data> EventLoop<'l, Data> {
                     "[calloop] Dispatching events for source #{}",
                     reg_token.get_id()
                 );
+                crate::sp3_dbg(&format!("dispatch source #{} begin (readable {} writable {})", reg_token.get_id(), event.readiness.readable, event.readiness.writable));
                 let mut ret = disp.process_events(event.readiness, event.token, data)?;
+                crate::sp3_dbg(&format!("dispatch source #{} done", reg_token.get_id()));
 
                 // if the returned PostAction is Continue, it may be overwritten by an user-specified pending action
                 let pending_action = self

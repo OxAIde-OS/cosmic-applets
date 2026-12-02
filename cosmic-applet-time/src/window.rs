@@ -23,9 +23,7 @@ use cosmic::{
         rectangle_tracker::*, text,
     },
 };
-use logind_zbus::manager::ManagerProxy;
 use std::sync::LazyLock;
-use timedate_zbus::TimeDateProxy;
 use tokio::{sync::watch, time};
 
 use crate::{config::TimeAppletConfig, fl, time::get_calendar_first};
@@ -415,81 +413,14 @@ impl cosmic::Application for Window {
             )
         }
 
-        // Update applet's timezone if the system's timezone changes
-        async fn timezone_update(output: &mut mpsc::Sender<Message>) -> zbus::Result<()> {
-            let conn = zbus::Connection::system().await?;
-            let proxy = TimeDateProxy::new(&conn).await?;
-
-            // The stream always returns the current timezone as its first item even if it wasn't
-            // updated. If the proxy is recreated in a loop somehow, the resulting stream will
-            // always yield an update immediately which could lead to spammed false updates.
-            let mut stream_tz = proxy.receive_timezone_changed().await;
-            while let Some(property) = stream_tz.next().await {
-                let tz = property.get().await?;
-                output
-                    .send(Message::TimezoneUpdate(tz))
-                    .await
-                    .map_err(|e| {
-                        zbus::Error::InputOutput(std::sync::Arc::new(std::io::Error::other(e)))
-                    })?;
-            }
-            Ok(())
-        }
-
-        fn timezone_subscription() -> Subscription<Message> {
-            Subscription::run_with_id(
-                "timezone-sub",
-                stream::channel(1, |mut output| async move {
-                    'retry: loop {
-                        match timezone_update(&mut output).await {
-                            Ok(()) => break 'retry,
-                            Err(err) => {
-                                tracing::error!(
-                                    ?err,
-                                    "Automatic timezone updater failed; retrying in one minute"
-                                );
-                                tokio::time::sleep(std::time::Duration::from_secs(60)).await;
-                            }
-                        }
-                    }
-
-                    std::future::pending().await
-                }),
-            )
-        }
-
-        // Update the time when waking from sleep
-        async fn wake_from_sleep(output: &mut mpsc::Sender<Message>) -> zbus::Result<()> {
-            let connection = zbus::Connection::system().await?;
-            let proxy = ManagerProxy::new(&connection).await?;
-
-            while let Some(property) = proxy.receive_prepare_for_sleep().await?.next().await {
-                let waking = !property.args()?.start();
-                if waking {
-                    let _ = output.send(Message::Tick).await;
-                }
-            }
-            Ok(())
-        }
-
-        fn wake_from_sleep_subscription() -> Subscription<Message> {
-            Subscription::run_with_id(
-                "wake-from-suspend-sub",
-                stream::channel(1, |mut output| async move {
-                    if let Err(err) = wake_from_sleep(&mut output).await {
-                        tracing::error!(?err, "Failed to subscribe to wake-from-sleep signal");
-                    }
-                }),
-            )
-        }
+        // (SP3/Redox: no D-Bus daemon: the timezone-change and wake-from-sleep subscriptions of
+        // upstream (timedate1 / logind) are left out.)
 
         let show_seconds_rx = self.show_seconds_tx.subscribe();
         Subscription::batch([
             rectangle_tracker_subscription(0).map(|e| Message::Rectangle(e.1)),
             time_subscription(show_seconds_rx),
             activation_token_subscription(0).map(Message::Token),
-            timezone_subscription(),
-            wake_from_sleep_subscription(),
             self.core.watch_config(Self::APP_ID).map(|u| {
                 for err in u.errors {
                     tracing::error!(?err, "Error watching config");

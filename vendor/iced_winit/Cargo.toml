@@ -41,7 +41,7 @@ thiserror = "1.0"
 tracing = "0.1"
 window_clipboard = { git = "https://github.com/pop-os/window_clipboard.git", tag = "pop-0.13-2" }
 dnd = { git = "https://github.com/pop-os/window_clipboard.git", tag = "pop-0.13-2" }
-winit = { git = "https://github.com/jackpot51/winit.git", branch = "redox-wayland-pop" }
+winit = { git = "https://github.com/jackpot51/winit", branch = "redox-wayland-pop" }
 
 sysinfo = { version = "0.30", optional = true }
 

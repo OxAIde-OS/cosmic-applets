@@ -357,10 +357,12 @@ impl cosmic::Application for Window {
     }
 
     fn subscription(&self) -> Subscription<Message> {
+        crate::sp3_log("subscription() called");
         fn time_subscription(mut show_seconds: watch::Receiver<bool>) -> Subscription<Message> {
             Subscription::run_with_id(
                 "time-sub",
                 stream::channel(1, |mut output| async move {
+                    crate::sp3_log("time subscription stream started");
                     // Mark this receiver's state as changed so that it always receives an initial
                     // update during the loop below
                     // This allows us to avoid duplicating code from the loop
@@ -372,7 +374,7 @@ impl cosmic::Application for Window {
                     loop {
                         tokio::select! {
                             _ = timer.tick() => {
-                                tracing::warn!("SP3 time: timer tick (period {period} s)");
+                                crate::sp3_log(&format!("timer tick (period {period} s)"));
                                 #[cfg(debug_assertions)]
                                 if let Err(err) = output.send(Message::Tick).await {
                                     tracing::error!(?err, "Failed sending tick request to applet");
@@ -469,7 +471,7 @@ impl cosmic::Application for Window {
                 }
             }
             Message::Tick => {
-                tracing::warn!("SP3 time: Tick message handled");
+                crate::sp3_log("Tick message handled");
                 self.now = self.timezone.map_or_else(
                     || chrono::Local::now().into(),
                     |tz| chrono::Local::now().with_timezone(&tz).fixed_offset(),

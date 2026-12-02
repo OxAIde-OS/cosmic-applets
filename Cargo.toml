@@ -71,17 +71,10 @@ ignored = ["libcosmic"]
 libcosmic = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
 cosmic-config = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
 
-[patch."https://github.com/jackpot51/libcosmic"]
-iced_winit = { path = "vendor/iced_winit" }
-
-[patch."https://github.com/jackpot51/winit"]
-winit = { path = "vendor/winit" }
-
 [patch."https://github.com/pop-os/winit"]
-winit = { path = "vendor/winit" }
+winit = { git = "https://github.com/jackpot51/winit", branch = "redox-wayland-pop" }
 
 [patch.crates-io]
-calloop = { path = "vendor/calloop" }
 calloop-wayland-source = { path = "vendor/calloop-wayland-source" }
 rustix = { git = "https://github.com/bytecodealliance/rustix.git" }
 zbus = { git = "https://github.com/jackpot51/zbus.git", branch = "redox" }

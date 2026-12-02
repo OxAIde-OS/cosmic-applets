@@ -298,6 +298,11 @@ impl<D> WaylandSource<D> {
 
 fn sp3_dbg(msg: &str) {
     use std::io::Write;
+    // diagnostics only with SP3_WAYLAND_DEBUG=1 (every wake-up would otherwise write a file)
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if !*ON.get_or_init(|| std::env::var_os("SP3_WAYLAND_DEBUG").is_some()) {
+        return;
+    }
     use std::time::{SystemTime, UNIX_EPOCH};
     let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
     let line = format!("SP3 wlsource [{}.{:03}] {:?}: {msg}\n", t.as_secs() % 100000, t.subsec_millis(), std::thread::current().id());

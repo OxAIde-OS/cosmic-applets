@@ -275,6 +275,7 @@ impl EventLoop {
     }
 
     fn single_iteration<A: ApplicationHandler>(&mut self, app: &mut A, cause: StartCause) {
+        crate::sp3_dbg(&format!("single_iteration begin ({cause:?})"));
         // NOTE currently just indented to simplify the diff
 
         // We retain these grow-only scratch buffers as part of the EventLoop
@@ -285,12 +286,16 @@ impl EventLoop {
         let mut buffer_sink = std::mem::take(&mut self.buffer_sink);
         let mut window_ids = std::mem::take(&mut self.window_ids);
 
+        crate::sp3_dbg("single_iteration: new_events");
         app.new_events(&self.active_event_loop, cause);
+        crate::sp3_dbg("single_iteration: new_events done");
 
         // NB: For consistency all platforms must call `can_create_surfaces` even though Wayland
         // applications don't themselves have a formal surface destroy/create lifecycle.
         if cause == StartCause::Init {
+            crate::sp3_dbg("single_iteration: can_create_surfaces");
             app.can_create_surfaces(&self.active_event_loop);
+            crate::sp3_dbg("single_iteration: can_create_surfaces done");
         }
 
         // Indicate user wake up.
@@ -475,7 +480,9 @@ impl EventLoop {
         });
 
         // This is always the last event we dispatch before poll again
+        crate::sp3_dbg("single_iteration: about_to_wait");
         app.about_to_wait(&self.active_event_loop);
+        crate::sp3_dbg("single_iteration: end");
 
         // Update the window frames and schedule redraws.
         let mut wake_up = false;

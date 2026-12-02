@@ -484,9 +484,11 @@ where
             if let Some(event) = event {
                 self.sender.start_send(event).expect("Send event");
             }
+            crate::sp3_dbg("process_event: polling the instance");
 
             loop {
                 let poll = self.instance.as_mut().poll(&mut self.context);
+                crate::sp3_dbg(&format!("process_event: instance poll returned {}", if poll.is_ready() { "Ready" } else { "Pending" }));
 
                 match poll {
                     task::Poll::Pending => match self.receiver.try_next() {

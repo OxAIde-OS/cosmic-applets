@@ -1,0 +1,66 @@
+[package]
+name = "iced_winit"
+description = "A runtime for iced on top of winit"
+version = "0.14.0-dev"
+edition = "2021"
+
+
+[features]
+default = ["x11"]
+debug = ["iced_runtime/debug"]
+system = ["sysinfo"]
+program = []
+x11 = ["winit/x11"]
+wayland = [
+    "winit/wayland",
+    "cctk",
+    "wayland-protocols",
+    "raw-window-handle",
+    "iced_runtime/wayland",
+    "wayland-backend",
+    "xkbcommon",
+    "xkbcommon-dl",
+    "xkeysym",
+    "iced_runtime/wayland",
+    "wayland-dlopen",
+    "wayland-csd-adwaita",
+]
+wayland-dlopen = ["winit/wayland-dlopen"]
+wayland-csd-adwaita = ["winit/wayland-csd-adwaita"]
+multi-window = ["iced_runtime/multi-window"]
+a11y = ["iced_accessibility", "iced_runtime/a11y"]
+
+[dependencies]
+iced_futures = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
+iced_graphics = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
+iced_runtime = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c" }
+iced_accessibility = { git = "https://github.com/jackpot51/libcosmic", rev = "8c5f2d3a7405fb66e20479db04a5b4ee2a72561c", optional = true, features = ["accesskit_winit"] }
+log = "0.4"
+rustc-hash = "2.0"
+thiserror = "1.0"
+tracing = "0.1"
+window_clipboard = { git = "https://github.com/pop-os/window_clipboard.git", tag = "pop-0.13-2" }
+dnd = { git = "https://github.com/pop-os/window_clipboard.git", tag = "pop-0.13-2" }
+winit = { git = "https://github.com/jackpot51/winit.git", branch = "redox-wayland-pop" }
+
+sysinfo = { version = "0.30", optional = true }
+
+[target.'cfg(any(target_os = "linux", target_os = "redox"))'.dependencies]
+raw-window-handle = { version = "0.6", optional = true }
+cctk = { git = "https://github.com/pop-os/cosmic-protocols", package = "cosmic-client-toolkit", rev = "d0e95be", optional = true }
+wayland-protocols = { version = "0.32.1", features = ["staging"], optional = true }
+wayland-client = { version = "0.31.5" }
+wayland-backend = { version = "0.3.1", features = [
+    "client_system",
+], optional = true }
+xkbcommon = { version = "0.7", features = ["wayland"], optional = true }
+xkbcommon-dl = { version = "0.4.1", optional = true }
+xkeysym = { version = "0.2.0", optional = true }
+rustix = { version = "1" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+winapi = "0.3"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3.69", features = ["Document", "Window", "HtmlCanvasElement"] }
+wasm-bindgen-futures = "0.4"

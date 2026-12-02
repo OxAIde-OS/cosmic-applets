@@ -82,6 +82,7 @@ winit = { path = "vendor/winit" }
 
 [patch.crates-io]
 calloop = { path = "vendor/calloop" }
+calloop-wayland-source = { path = "vendor/calloop-wayland-source" }
 rustix = { git = "https://github.com/bytecodealliance/rustix.git" }
 zbus = { git = "https://github.com/jackpot51/zbus.git", branch = "redox" }
 wayland-backend = { git = "https://github.com/jackpot51/wayland-rs.git", branch = "redox" }

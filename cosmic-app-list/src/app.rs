@@ -1931,9 +1931,11 @@ impl cosmic::Application for CosmicAppList {
         } else if !self.active_list.is_empty() {
             vec![active]
         } else {
-            // Nothing pinned or running: collapse to a 1 px spacer. The applet's own icon is not in
-            // the Redox icon theme, so it drew an empty notch between the launcher and the clock.
-            vec![horizontal_space().width(Length::Fixed(1.0)).into()]
+            vec![
+                icon::from_name("com.system76.CosmicAppList")
+                    .size(self.core.applet.suggested_size(false).0)
+                    .into(),
+            ]
         };
 
         let mut content = match &self.core.applet.anchor {
@@ -1953,7 +1955,8 @@ impl cosmic::Application for CosmicAppList {
             ),
         };
         if self.active_list.is_empty() && self.pinned_list.is_empty() {
-            content = content.width(Length::Fixed(1.0)).height(Length::Fixed(1.0));
+            let suggested_size = self.core.applet.suggested_size(false);
+            content = content.width(suggested_size.0).height(suggested_size.1);
         }
 
         let mut limits = Limits::NONE.min_width(1.).min_height(1.);

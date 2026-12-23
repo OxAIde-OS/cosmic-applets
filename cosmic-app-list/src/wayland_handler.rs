@@ -493,7 +493,7 @@ impl AppData {
         };
         std::thread::spawn(move || {
             let name = c"app-list-screencopy";
-            let Ok(fd) = rustix::fs::memfd_create(name, rustix::fs::MemfdFlags::CLOEXEC) else {
+            let Some(fd) = capture_fd(name) else {
                 tracing::error!("Failed to get fd for capture");
                 return;
             };
@@ -724,3 +724,15 @@ cctk::delegate_screencopy!(AppData);
 sctk::delegate_activation!(AppData, ExecRequestData);
 
 sctk::delegate_output!(AppData);
+
+/// Shared-memory fd for a screencopy buffer. Redox has no memfd_create, so window previews are
+/// unavailable there.
+#[cfg(not(target_os = "redox"))]
+fn capture_fd(name: &std::ffi::CStr) -> Option<std::os::fd::OwnedFd> {
+    rustix::fs::memfd_create(name, rustix::fs::MemfdFlags::CLOEXEC).ok()
+}
+
+#[cfg(target_os = "redox")]
+fn capture_fd(_name: &std::ffi::CStr) -> Option<std::os::fd::OwnedFd> {
+    None
+}

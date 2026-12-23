@@ -731,7 +731,10 @@ impl CosmicAppList {
         let active_workspaces = &self.active_workspaces;
         for toplevel_list in self.active_list.iter().chain(self.pinned_list.iter()) {
             for (t_info, _) in &toplevel_list.toplevels {
+                // A minimized window can still carry Activated (nothing else took the focus):
+                // do not count it as focused, or a second click minimizes it again instead of restoring it (#57).
                 if t_info.state.contains(&State::Activated)
+                    && !t_info.state.contains(&State::Minimized)
                     && active_workspaces
                         .iter()
                         .any(|workspace| t_info.workspace.contains(workspace))

@@ -4,6 +4,8 @@ members = [
     "cosmic-panel-button",
     "cosmic-applet-time",
     "cosmic-applets-config",
+    "cosmic-app-list",
+    "cosmic-app-list/cosmic-app-list-config",
 ]
 
 resolver = "3"

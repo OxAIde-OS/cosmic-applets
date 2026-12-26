@@ -483,6 +483,11 @@ impl AppData {
             .clone()
     }
 
+    // Redox has no memfd_create (rustix::fs::memfd_create is cfg'd out): no window previews for now.
+    #[cfg(target_os = "redox")]
+    fn send_image(&self, _handle: ExtForeignToplevelHandleV1) {}
+
+    #[cfg(not(target_os = "redox"))]
     fn send_image(&self, handle: ExtForeignToplevelHandleV1) {
         let tx = self.tx.clone();
         let capture_data = CaptureData {
